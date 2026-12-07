@@ -1,0 +1,16 @@
+[project]
+name = "investment-tracker"
+version = "0.1.0"
+description = "Local, encrypted portfolio tracker built from broker trade confirmations"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "pdfplumber==0.11.10",
+    "sqlcipher3==0.6.5",
+]
+
+[dependency-groups]
+# Used only by tests to build fake PDFs
+dev = [
+    "reportlab==5.0.1",
+]

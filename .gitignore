@@ -1,0 +1,28 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Financial data and outputs: never commit
+*.pdf
+*.csv
+*.xlsx
+*.db
+*.sqlite
+*.sqlite3
+*.duckdb
+*.db-wal
+*.db-shm
+*.log
+exports/
+data/
+
+# Secrets
+.env
+.env.*
+*.key
+
+# Local settings
+.claude/settings.local.json
+.DS_Store
+docs/

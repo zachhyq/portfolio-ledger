@@ -1,0 +1,11 @@
+-- CREATE TABLE option_contract (     -- extra details for asset_type 'option'
+--     instrument_id            INTEGER PRIMARY KEY REFERENCES instrument(id),
+--     underlying_instrument_id INTEGER NOT NULL REFERENCES instrument(id),
+--     option_type     TEXT NOT NULL CHECK (option_type IN ('CALL','PUT')),
+--     strike_micro    INTEGER NOT NULL CHECK (strike_micro > 0),
+--     expiry_date     TEXT NOT NULL CHECK (expiry_date IS date(expiry_date)),
+--     multiplier      INTEGER NOT NULL CHECK (multiplier > 0),  -- shares per contract
+--     exercise_style  TEXT NOT NULL CHECK (exercise_style IN ('AMERICAN','EUROPEAN')),
+--     UNIQUE (underlying_instrument_id, option_type, strike_micro,
+--             expiry_date, multiplier, exercise_style)
+-- ) STRICT;
