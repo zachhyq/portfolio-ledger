@@ -5,6 +5,7 @@ description = "Local, encrypted portfolio tracker built from broker trade confir
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "keyring>=25.7.0",
     "pdfplumber==0.11.10",
     "sqlcipher3==0.6.5",
 ]
