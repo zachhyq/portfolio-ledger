@@ -20,15 +20,18 @@ Personal, local-only portfolio tracker. See `docs/PLAN.md` for the design and
    sign in.
 
 ## Create the database (once)
-1. Optional: to use a folder other than `~/InvestmentData`, create `.env` in this
-   folder with a line such as
-   `INVESTMENT_DB_PATH=/Users/you/InvestmentData/ledger.db`.
+1. Create `.env` in this folder with the database path, for example
+   `INVESTMENT_DB_PATH=/Users/you/InvestmentData/ledger.db`. `.env` is gitignored.
+   Without it, leave out `--env-file .env` below and the default
+   `~/InvestmentData/ledger.db` is used.
 2. Create the folder, then run:
    ```
    uv run --env-file .env python -m investment_tracker.storage.init
    ```
    This makes a new key in Keychain and an encrypted, empty database. It refuses
-   to overwrite either one.
+   to overwrite either one. When macOS asks whether Python may use Keychain,
+   "Allow" asks again each time; "Always Allow" lets any program run with this
+   project's Python read the key without asking.
 3. Back up the key to your password manager without showing it on screen:
    ```
    security find-generic-password -s investment-tracker -a ledger-key -w | pbcopy
@@ -38,11 +41,22 @@ Personal, local-only portfolio tracker. See `docs/PLAN.md` for the design and
    opened.
 
 ## Using a different data folder
-If your data folder isn't `~/InvestmentData`, change it in `CLAUDE.md` and
-`.claude/settings.json`.
+If your data folder isn't `~/InvestmentData`:
+- Set `INVESTMENT_DB_PATH` in `.env` to a file inside it.
+- Add the folder to `.claude/settings.json`: `Read(...)` and `Edit(...)` rules in
+  `permissions.deny`, and the folder in `sandbox.filesystem.denyRead`. Change the
+  folder name in `CLAUDE.md` too. Otherwise Claude could open it.
+- Keep it out of iCloud. A Desktop folder is synced if iCloud Drive's "Desktop &
+  Documents Folders" option is on.
 
-## Parse a real receipt (run this yourself)
+## Parse real receipts (run this yourself)
+One file:
 ```
 uv run python -m investment_tracker.parsers.cmc_pdf ~/InvestmentData/receipt.pdf
 ```
-Compare every field with the PDF. Don't paste real output into Claude.
+Every PDF in the folder:
+```
+for f in ~/InvestmentData/*.pdf; do echo "== ${f:t}"; uv run python -m investment_tracker.parsers.cmc_pdf "$f"; done
+```
+Compare every field with the PDF. The output holds real values: share only
+`PARSE FAILED` lines with Claude.
