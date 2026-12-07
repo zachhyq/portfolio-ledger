@@ -12,6 +12,8 @@ from decimal import Decimal
 
 import pdfplumber
 
+from investment_tracker.models import Trade, TxnType
+
 PRICE_RE = re.compile(
     r"Av Price:\s*([\d,]+\.\d+)\s+([A-Z]{3})\.\s*Rate:\s*(\d+\.\d+)")
 DATE_FORMATS = ("%d/%m/%Y", "%d/%m/%y", "%d %b %Y", "%d %B %Y",
@@ -245,6 +247,39 @@ def parse_pdf(path):
     result["cash_flow_aud"] = (SIDES[result["side"]]["cash_sign"]
                                * result["settlement_amount"])
     return result
+
+
+def to_trade(result):
+    """The standard trade record for a parse_pdf result."""
+    if result["application_money"] != 0:
+        # An IPO payment, not a fee; no sample yet
+        raise ParseError("application money is not zero: review by hand")
+    try:
+        return Trade(
+            side=TxnType(result["side"]),
+            broker=result["broker"],
+            broker_ref=result["confirmation_number"],
+            trade_date=result["trade_date"],
+            settlement_date=result["settlement_date"],
+            ticker=result["ticker"],
+            market=result["market"],
+            instrument_name=result["issuer"],
+            quantity=result["quantity"],
+            price=result["average_price"],
+            price_currency=result["price_currency"],
+            fx_rate=result["fx_rate"],
+            brokerage=result["brokerage"],
+            other_fees=result["misc_fees"] + result["order_fee"],
+            gst=result["total_gst"],
+            cash_aud=result["cash_flow_aud"],
+        )
+    except (TypeError, ValueError) as error:
+        raise ParseError(f"standard record: {error}") from None
+
+
+def parse_trade(path):
+    """Parse a CMC confirmation into the standard trade record."""
+    return to_trade(parse_pdf(path))
 
 
 def main(argv):
